@@ -137,20 +137,20 @@ export class Solver {
 		if (shouldOptimize) this._optimize(this._objective)
 	}
 
-	public addConstraints(constraints: Constraint[]) : void {
+	public addConstraints(constraints: Constraint[], shouldOptimize: boolean = true) : void {
 		for (let i = 0; i < constraints.length; i++) {
 			this.addConstraint(constraints[i], false)
 		}
 
-		this._optimize(this._objective)
+		if (shouldOptimize) this._optimize(this._objective)
 	}
 
-	public removeConstraints(constraints: Constraint[]) : void {
+	public removeConstraints(constraints: Constraint[], shouldOptimize: boolean = true) : void {
 		for (let i = 0; i < constraints.length; i++) {
 			this.removeConstraint(constraints[i], false)
 		}
 
-		this._optimize(this._objective)
+		if (shouldOptimize) this._optimize(this._objective)
 	}
 
 	/**
