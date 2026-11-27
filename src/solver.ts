@@ -1,6 +1,6 @@
 import {Constraint, Operator} from './constraint.js'
 import {Expression} from './expression.js'
-import {createMap, IMap} from './maptype.js'
+import {createMap, IMap, Pair} from './maptype.js'
 import {Strength} from './strength.js'
 import {SymbolicWeight} from './symbolicweight.js'
 import {Variable} from './variable.js'
@@ -216,14 +216,41 @@ export class Solver {
 			throw new Error('unknown constraint')
 		}
 
-		let constraint = cnPair.first
-		let newExprConstant = -constant
-		let oldExprConstant = constraint.expression().constant()
-		if (newExprConstant === oldExprConstant) {
+		this._updateConstantBy(cnPair, -constant - cnPair.first.expression().constant())
+	}
+
+	/**
+	 * Add a delta to the constant of a constraint already present in the solver,
+	 * without removing and re-adding it.
+	 *
+	 * The delta is added to the right hand side of the constraint: for
+	 * `new Constraint(lhs, op, rhs)`, the constraint becomes `lhs op rhs + delta`
+	 * (the constant of the expression `lhs - rhs` decreases by delta).
+	 * The other constants of the expression are kept.
+	 *
+	 * @param {Constraint} constraint Constraint whose constant should change
+	 * @param {Number} delta The value added to the right hand side of the constraint
+	 */
+	public updateConstantBy(constraint: Constraint, delta: number): void {
+		let cnPair = this._cnMap.findById(constraint.id())
+		if (cnPair === undefined) {
+			throw new Error('unknown constraint')
+		}
+
+		this._updateConstantBy(cnPair, -delta)
+	}
+
+	/**
+	 * Add a delta to the constant of the constraint expression and update the rows.
+	 * @private
+	 */
+	private _updateConstantBy(cnPair: Pair<Constraint, ITag>, delta: number): void {
+		if (delta === 0) {
 			return
 		}
-		let delta = newExprConstant - oldExprConstant
-		constraint.setConstant(newExprConstant)
+
+		let constraint = cnPair.first
+		constraint.setConstant(constraint.expression().constant() + delta)
 
 		let tag = cnPair.second
 		let markerCoeff = this._markerCoefficient(constraint.op(), tag.marker)

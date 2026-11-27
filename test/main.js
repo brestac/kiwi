@@ -527,5 +527,87 @@ describe('import kiwi', function () {
 				assert.equal(left.value(), 20)
 			})
 		})
+
+		describe('Update Constraint constant by a delta', function () {
+			it('left == 10 >> +10 >> -10', function () {
+				var solver = new kiwi.Solver()
+				var left = new kiwi.Variable()
+				let constraint = new kiwi.Constraint(left, kiwi.Operator.Eq, 10)
+				solver.addConstraint(constraint)
+
+				solver.updateVariables()
+				assert.equal(left.value(), 10)
+
+				solver.updateConstantBy(constraint, 10)
+				solver.updateVariables()
+				assert.equal(left.value(), 20)
+
+				solver.updateConstantBy(constraint, -10)
+				solver.updateVariables()
+				assert.equal(left.value(), 10)
+			})
+
+			it('keeps the other constants of the expression: left == right + 5 + 10 >> +20', function () {
+				var solver = new kiwi.Solver()
+				var left = new kiwi.Variable()
+				var right = new kiwi.Variable()
+				solver.addConstraint(new kiwi.Constraint(right, kiwi.Operator.Eq, 100))
+				let rhs = new kiwi.Expression(right, 5)
+				let constraint = new kiwi.Constraint(left, kiwi.Operator.Eq, rhs.plus(10))
+				solver.addConstraint(constraint)
+
+				solver.updateVariables()
+				assert.equal(left.value(), 115)
+
+				solver.updateConstantBy(constraint, 20)
+				solver.updateVariables()
+				assert.equal(left.value(), 135)
+			})
+
+			it('left >= 10 (required), left == 0 (strong) >> +10 >> -10', function () {
+				var solver = new kiwi.Solver()
+				var left = new kiwi.Variable()
+				let constraintEq = new kiwi.Constraint(left, kiwi.Operator.Eq, 0, kiwi.Strength.strong)
+				let constraintGe = new kiwi.Constraint(left, kiwi.Operator.Ge, 10, kiwi.Strength.required)
+				solver.addConstraint(constraintEq)
+				solver.addConstraint(constraintGe)
+
+				solver.updateVariables()
+				assert.equal(left.value(), 10)
+
+				solver.updateConstantBy(constraintGe, 10)
+				solver.updateVariables()
+				assert.equal(left.value(), 20)
+
+				solver.updateConstantBy(constraintGe, -10)
+				solver.updateVariables()
+				assert.equal(left.value(), 10)
+			})
+
+			it('left <= 20 (required), left == 50 (strong) >> +10', function () {
+				var solver = new kiwi.Solver()
+				var left = new kiwi.Variable()
+				let constraintEq = new kiwi.Constraint(left, kiwi.Operator.Eq, 50, kiwi.Strength.strong)
+				let constraintLe = new kiwi.Constraint(left, kiwi.Operator.Le, 20, kiwi.Strength.required)
+				solver.addConstraint(constraintEq)
+				solver.addConstraint(constraintLe)
+
+				solver.updateVariables()
+				assert.equal(left.value(), 20)
+
+				solver.updateConstantBy(constraintLe, 10)
+				solver.updateVariables()
+				assert.equal(left.value(), 30)
+			})
+
+			it('unknown constraint throws', function () {
+				var solver = new kiwi.Solver()
+				var left = new kiwi.Variable()
+				let constraint = new kiwi.Constraint(left, kiwi.Operator.Eq, 10)
+				assert.throws(function () {
+					solver.updateConstantBy(constraint, 10)
+				})
+			})
+		})
 	})
 })
