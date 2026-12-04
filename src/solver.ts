@@ -442,6 +442,33 @@ export class Solver {
 	}
 
 	/**
+	 * Get updated groups with a mask indicating the updated variables within that group
+	 */
+	public getUpdatedGroups(): Map<any, number> {
+		let vars = this._varMap
+		let rows = this._rowMap
+		let changes: Map<any, number> = new Map()
+
+		for (let i = 0, n = vars.size(); i < n; ++i) {
+			let pair = vars.itemAt(i)
+			let variable = pair.first
+			let rowPair = rows.find(pair.second)
+			let value = rowPair !== undefined ? rowPair.second.constant() : 0.0
+			let group = variable._group
+			if (group === undefined) {
+				variable.setValue(value)
+			} else if (variable._value !== value) {
+				variable._value = value
+
+				let mask = changes.get(group)
+				changes.set(group, (mask === undefined ? 0 : mask) | variable._groupFlag)
+			}
+		}
+
+		return changes
+	}
+
+	/**
 	 * Get the symbol for the given variable.
 	 *
 	 * If a symbol does not exist for the variable, one will be created.

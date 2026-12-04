@@ -75,6 +75,11 @@ export class Variable {
 		this._owner = owner
 	}
 
+	public addToGroup(group: any | undefined, groupFlag: number): void {
+		this._group = group
+		this._groupFlag = groupFlag
+	}
+
 	/**
 	 * Returns the value of the variable.
 	 *
@@ -177,9 +182,11 @@ export class Variable {
 	/** @private Renseigné par expression.ts. */
 	static _Expression: (new (...args: any[]) => Expression) | undefined = undefined
 	private _name: string
-	private _value: number = 0.0
+	public _value: number = 0.0
 	private _context: any = undefined
 	private _owner?: string = undefined
+	public _group: any | undefined = undefined
+	public _groupFlag: number = 0
 	private _id: number = VarId++
 	public _callback: Callback | undefined = undefined
 }
